@@ -10,6 +10,7 @@ export default function App() {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -22,7 +23,9 @@ export default function App() {
       setError("");
       const { data } = await axios.get(API);
       setBlogs(data);
+      setLoadFailed(false);
     } catch {
+      setLoadFailed(true);
       setError(import.meta.env.DEV
         ? "Could not load blogs. Make sure JSON Server is running on port 3001."
         : "Could not load blogs. Please try again later.");
@@ -120,7 +123,7 @@ export default function App() {
                   </div>
                 </article>
               ))}
-            </div> : <div className="no-blogs"><h2>No blogs available</h2><p>Start a new story or try a different search.</p><button onClick={() => openEditor()}>Write a blog</button></div>}
+            </div> : loadFailed ? <div className="no-blogs"><h2>Stories unavailable</h2><p>We couldn't connect to the blog service.</p><button onClick={loadBlogs}>Try again</button></div> : <div className="no-blogs"><h2>No blogs available</h2><p>Start a new story or try a different search.</p><button onClick={() => openEditor()}>Write a blog</button></div>}
           </section>
         )
       )}
